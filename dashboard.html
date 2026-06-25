@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Life Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #ffffff;
+  --bg2: #f5f5f3;
+  --bg3: #eeede8;
+  --text: #1a1a18;
+  --text2: #6b6b67;
+  --text3: #9e9e99;
+  --border: rgba(0,0,0,0.12);
+  --border2: rgba(0,0,0,0.22);
+  --green: #1D9E75;
+  --red: #E24B4A;
+  --radius: 8px;
+  --radius-lg: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1c1a;
+    --bg2: #252523;
+    --bg3: #2e2e2b;
+    --text: #f0efe8;
+    --text2: #9e9e99;
+    --text3: #6b6b67;
+    --border: rgba(255,255,255,0.1);
+    --border2: rgba(255,255,255,0.2);
+  }
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg3);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 0;
+}
+
+.app-header {
+  background: var(--bg);
+  border-bottom: 0.5px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.app-header h1 {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.app-header .sub {
+  font-size: 13px;
+  color: var(--text2);
+  margin-left: auto;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--bg2);
+  border-radius: var(--radius-lg);
+  padding: 4px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  flex: 1;
+  min-width: 100px;
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--text2);
+  border-radius: var(--radius);
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.tab:hover { color: var(--text); background: var(--bg3); }
+.tab.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-weight: 500; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+
+@media (max-width: 600px) {
+  .grid4 { grid-template-columns: repeat(2, 1fr); }
+  .grid2 { grid-template-columns: repeat(2, 1fr); }
+}
+
+.metric-card {
+  background: var(--bg2);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+
+.metric-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.metric-value { font-size: 24px; font-weight: 500; color: var(--text); line-height: 1.1; }
+.metric-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+.card {
+  background: var(--bg);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-bottom: 14px;
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.card-head h2 { font-size: 14px; font-weight: 500; color: var(--text); }
+.card-head .muted { font-size: 13px; color: var(--text2); }
+
+.habit-grid { display: grid; gap: 8px; }
+
+.habit-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .habit-row { grid-template-columns: 110px 1fr 36px; }
+}
+
+.habit-name {
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.days-row { display: flex; gap: 2px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+
+.day-cell {
+  width: 17px;
+  height: 17px;
+  border-radius: 3px;
+  border: 0.5px solid var(--border);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.1s;
+}
+
+.day-cell.done { background: var(--green); border-color: var(--green); }
+.day-cell.future { opacity: 0.25; cursor: default; }
+
+.pct { font-size: 12px; font-weight: 500; color: var(--text2); text-align: right; }
+
+.week-header {
+  display: grid;
+  grid-template-columns: 140px 1fr 44px;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+@media (max-width: 600px) {
+  .week-header { grid-template-columns: 110px 1fr 36px; }
+}
+
+.days-labels { display: flex; gap: 2px; }
+.day-lbl { width: 17px; font-size: 9px; color: var(--text3); text-align: center; flex-shrink: 0; }
+
+.task-row {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.task-row:last-child { border-bottom: none; }
+
+.task-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.1s;
+}
+
+.task-check.checked { background: var(--green); border-color: var(--green); }
+.task-check.checked::after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 8px;
+  border: 2px solid white;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.task-text { font-size: 14px; color: var(--text); }
+.task-text.done-text { text-decoration: line-through; color: var(--text3); }
+
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.tag-wine { background: #EEEDFE; color: #3C3489; }
+.tag-sport { background: #E1F5EE; color: #0F6E56; }
+.tag-work { background: #E6F1FB; color: #0C447C; }
+.tag-music { background: #FBEAF0; color: #72243E; }
+.tag-study { background: #FAEEDA; color: #633806; }
+
+.input-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.input-row input, .input-row select {
+  flex: 1;
+  min-width: 100px;
+  font-size: 13px;
+  padding: 7px 10px;
+  border: 0.5px solid var(--border2);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  color: var(--text);
+  outline: none;
+}
+
+.input-row input:focus, .input-row select:focus {
+  border-color: var(--green);
+}
+
+.input-row button {
+  padding: 7px 14px;
+  font-size: 13px;
+  border: 0.5px solid var(--border2);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.input-row button:hover { background: var(--bg3); }
+
+.bar-wrap {
+  height: 6px;
+  background: var(--bg2);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s; }
+
+.fin-row {
+  display: grid;
+  grid-template-columns: 1fr 90px 110px 28px;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 0.5px solid var(--border);
+  font-size: 14px;
+}
+
+.fin-row:last-child { border-bottom: none; }
+
+.fin-cat { font-size: 11px; padding: 2px 7px; border-radius: 99px; text-align: center; }
+.income-cat { background: #E1F5EE; color: #0F6E56; }
+.expense-cat { background: #FCEBEB; color: #A32D2D; }
+
+.fin-amount { font-weight: 500; text-align: right; }
+.income-amt { color: var(--green); }
+.expense-amt { color: var(--red); }
+
+.del-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text3);
+  font-size: 16px;
+  padding: 0;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+}
+
+.del-btn:hover { color: var(--text2); }
+
+.big-btn {
+  padding: 8px 16px;
+  font-size: 13px;
+  border: 0.5px solid var(--border2);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  color: var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+  margin-top: 12px;
+}
+
+.big-btn:hover { background: var(--bg3); }
+
+textarea {
+  width: 100%;
+  min-height: 90px;
+  font-size: 13px;
+  padding: 8px 10px;
+  border: 0.5px solid var(--border2);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  color: var(--text);
+  resize: vertical;
+  font-family: inherit;
+  outline: none;
+  line-height: 1.6;
+}
+
+textarea:focus { border-color: var(--green); }
+
+.empty-state { font-size: 13px; color: var(--text3); padding: 8px 0; }
+
+.add-habit-del {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text3);
+  font-size: 14px;
+  padding: 0 0 0 4px;
+  line-height: 1;
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <i class="ti ti-layout-dashboard" style="font-size:20px;color:var(--green);" aria-hidden="true"></i>
+  <h1>My Life Dashboard</h1>
+  <span class="sub" id="current-date"></span>
+</header>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('habits')"><i class="ti ti-flame" aria-hidden="true"></i> Привычки</button>
+    <button class="tab" onclick="switchTab('tasks')"><i class="ti ti-checklist" aria-hidden="true"></i> Задачи</button>
+    <button class="tab" onclick="switchTab('finance')"><i class="ti ti-wallet" aria-hidden="true"></i> Финансы</button>
+    <button class="tab" onclick="switchTab('wine')"><i class="ti ti-bottle" aria-hidden="true"></i> Вино</button>
+    <button class="tab" onclick="switchTab('music')"><i class="ti ti-music" aria-hidden="true"></i> Творчество</button>
+  </div>
+
+  <!-- HABITS -->
+  <div id="tab-habits" class="section active">
+    <div class="grid4">
+      <div class="metric-card">
+        <div class="metric-label">Выполнено сегодня</div>
+        <div class="metric-value" id="done-today">0</div>
+        <div class="metric-sub">из <span id="total-habits">0</span> привычек</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Лучшая серия</div>
+        <div class="metric-value" id="best-streak">0</div>
+        <div class="metric-sub">дней подряд</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Месяц — выполнение</div>
+        <div class="metric-value" id="month-pct">0%</div>
+        <div class="metric-sub">всех привычек</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Пройдено дней</div>
+        <div class="metric-value" id="days-passed">1</div>
+        <div class="metric-sub" id="days-in-month-label">из 31</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="week-header">
+        <div></div>
+        <div class="days-labels" id="days-labels"></div>
+        <div></div>
+      </div>
+      <div class="habit-grid" id="habit-grid"></div>
+      <div class="input-row" style="margin-top:14px;">
+        <input type="text" id="new-habit" placeholder="Новая привычка..." maxlength="28" />
+        <button onclick="addHabit()"><i class="ti ti-plus" aria-hidden="true"></i> Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASKS -->
+  <div id="tab-tasks" class="section">
+    <div class="grid2">
+      <div class="metric-card">
+        <div class="metric-label">Задач на неделю</div>
+        <div class="metric-value" id="task-total">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Выполнено</div>
+        <div class="metric-value" id="task-done">0</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2 id="week-label">Текущая неделя</h2>
+        <span class="muted" id="task-pct-label">0% закрыто</span>
+      </div>
+      <div class="bar-wrap" style="margin-bottom:14px;">
+        <div class="bar-fill" id="task-bar" style="width:0%;background:var(--green);"></div>
+      </div>
+      <div id="task-list"></div>
+      <div class="input-row">
+        <input type="text" id="new-task-text" placeholder="Задача..." />
+        <select id="new-task-tag">
+          <option value="work">Работа</option>
+          <option value="wine">Вино</option>
+          <option value="sport">Спорт</option>
+          <option value="study">Учёба</option>
+          <option value="music">Музыка</option>
+        </select>
+        <button onclick="addTask()"><i class="ti ti-plus" aria-hidden="true"></i> Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINANCE -->
+  <div id="tab-finance" class="section">
+    <div class="grid4">
+      <div class="metric-card">
+        <div class="metric-label">Доходы</div>
+        <div class="metric-value income-amt" id="fin-income">0 ₽</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Расходы</div>
+        <div class="metric-value expense-amt" id="fin-expense">0 ₽</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Баланс</div>
+        <div class="metric-value" id="fin-balance">0 ₽</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Цель накоплений</div>
+        <div class="metric-value" id="fin-save">0 ₽</div>
+        <div class="metric-sub">20% от доходов</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Записи</h2></div>
+      <div id="fin-list"><p class="empty-state">Записей пока нет</p></div>
+      <div class="input-row">
+        <select id="fin-type">
+          <option value="income">Доход</option>
+          <option value="expense">Расход</option>
+        </select>
+        <input type="text" id="fin-desc" placeholder="Описание..." />
+        <input type="number" id="fin-amount-inp" placeholder="Сумма ₽" min="0" style="max-width:130px;" />
+        <button onclick="addFinEntry()"><i class="ti ti-plus" aria-hidden="true"></i> Добавить</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Расходы по статьям</h2></div>
+      <div id="expense-breakdown"><p class="empty-state">Расходов пока нет</p></div>
+    </div>
+  </div>
+
+  <!-- WINE -->
+  <div id="tab-wine" class="section">
+    <div class="grid2">
+      <div class="metric-card">
+        <div class="metric-label">Тем изучено</div>
+        <div class="metric-value" id="wine-done">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Осталось</div>
+        <div class="metric-value" id="wine-left">0</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Очередь учёбы</h2></div>
+      <div id="wine-list"></div>
+      <div class="input-row">
+        <input type="text" id="wine-task-text" placeholder="Тема / продюсер / регион..." />
+        <select id="wine-task-cat">
+          <option value="study">Учёба</option>
+          <option value="work">Работа</option>
+          <option value="wine">Дегустация</option>
+        </select>
+        <button onclick="addWineTask()"><i class="ti ti-plus" aria-hidden="true"></i> Добавить</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Заметки по дегустациям</h2></div>
+      <textarea id="wine-notes" placeholder="Впечатления, описания вин, образы для гостей..."></textarea>
+    </div>
+  </div>
+
+  <!-- MUSIC -->
+  <div id="tab-music" class="section">
+    <div class="grid2">
+      <div class="metric-card">
+        <div class="metric-label">Сессий Ableton</div>
+        <div class="metric-value" id="music-sessions">0</div>
+        <div class="metric-sub" id="music-month-label">в этом месяце</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Треков в дигинге</div>
+        <div class="metric-value" id="music-digs">0</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Проекты</h2></div>
+      <div id="music-list"></div>
+      <div class="input-row">
+        <input type="text" id="music-task-text" placeholder="Проект, трек, идея..." />
+        <select id="music-task-cat">
+          <option value="music">Ableton</option>
+          <option value="work">Диджинг</option>
+          <option value="study">Джингл</option>
+        </select>
+        <button onclick="addMusicTask()"><i class="ti ti-plus" aria-hidden="true"></i> Добавить</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Находки / треки</h2></div>
+      <textarea id="music-notes" placeholder="Треки для сета, лейблы, вдохновение..."></textarea>
+      <div>
+        <button class="big-btn" onclick="logMusicSession()">
+          <i class="ti ti-player-play" aria-hidden="true"></i> Сессия Ableton сегодня
+        </button>
+        <button class="big-btn" onclick="logDig()">
+          <i class="ti ti-vinyl" aria-hidden="true"></i> +1 трек в дигинг
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const now = new Date();
+const YEAR = now.getFullYear();
+const MONTH = now.getMonth();
+const DAYS_IN_MONTH = new Date(YEAR, MONTH + 1, 0).getDate();
+const TODAY = now.getDate();
+const MONTH_NAMES = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const DOW = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+
+document.getElementById('current-date').textContent =
+  TODAY + ' ' + MONTH_NAMES[MONTH] + ' ' + YEAR;
+document.getElementById('days-in-month-label').textContent = 'из ' + DAYS_IN_MONTH;
+document.getElementById('music-month-label').textContent = 'в ' + MONTH_NAMES[MONTH];
+
+function getWeekLabel() {
+  const d = new Date(now);
+  const day = d.getDay() || 7;
+  const mon = new Date(d); mon.setDate(d.getDate() - day + 1);
+  const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+  const fmt = d => d.getDate() + ' ' + MONTH_NAMES[d.getMonth()].slice(0,3);
+  return fmt(mon) + ' — ' + fmt(sun);
+}
+document.getElementById('week-label').textContent = getWeekLabel();
+
+const STORAGE_KEY = 'life_tracker_v2';
+
+let state = {
+  habits: [
+    { name: 'Тренировка', data: Array(DAYS_IN_MONTH).fill(0) },
+    { name: 'Сон 7+ часов', data: Array(DAYS_IN_MONTH).fill(0) },
+    { name: 'Без сахара', data: Array(DAYS_IN_MONTH).fill(0) },
+    { name: 'Чтение 20 мин', data: Array(DAYS_IN_MONTH).fill(0) },
+    { name: 'Учёба вино', data: Array(DAYS_IN_MONTH).fill(0) },
+  ],
+  tasks: [
+    { text: 'Экзамен по меню — Burgundy reds', tag: 'wine', done: false },
+    { text: 'Смена в Max\'s Beef for Money', tag: 'work', done: false },
+    { text: 'Confuron-Gindre + Prieuré Roch', tag: 'study', done: false },
+    { text: 'Тренировка на улице', tag: 'sport', done: false },
+  ],
+  finance: [],
+  wineTasks: [
+    { text: 'Prieuré Roch — биография и питч', tag: 'study', done: false },
+    { text: 'François Confuron-Gindre — флэшкарта', tag: 'study', done: false },
+    { text: 'Maxime Cheurlin Noëllat — Champagne', tag: 'study', done: false },
+    { text: 'Nicole Lamarche — карточка', tag: 'study', done: false },
+    { text: 'Gérard Julien — карточка', tag: 'study', done: false },
+  ],
+  wineNotes: '',
+  musicTasks: [
+    { text: 'Afro House сет — июль', tag: 'music', done: false },
+    { text: 'Джингл — черновик в Ableton', tag: 'study', done: false },
+  ],
+  musicNotes: '',
+  musicSessions: 0,
+  musicDigs: 0,
+};
+
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) state = JSON.parse(saved);
+} catch(e) {}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${name}')"]`).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function renderDayLabels() {
+  const c = document.getElementById('days-labels');
+  c.innerHTML = '';
+  const jul1dow = new Date(YEAR, MONTH, 1).getDay();
+  const offset = jul1dow === 0 ? 6 : jul1dow - 1;
+  for (let i = 1; i <= DAYS_IN_MONTH; i++) {
+    const dow = (offset + i - 1) % 7;
+    const d = document.createElement('div');
+    d.className = 'day-lbl';
+    d.textContent = i <= 7 ? DOW[dow].slice(0,1) : (i % 5 === 0 ? i : '·');
+    c.appendChild(d);
+  }
+}
+
+function renderHabits() {
+  const grid = document.getElementById('habit-grid');
+  grid.innerHTML = '';
+  let totalDone = 0, totalFilled = 0, totalPossible = 0;
+
+  state.habits.forEach((h, hi) => {
+    while (h.data.length < DAYS_IN_MONTH) h.data.push(0);
+    const row = document.createElement('div');
+    row.className = 'habit-row';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'habit-name';
+    nameEl.title = h.name;
+    nameEl.textContent = h.name;
+
+    const daysEl = document.createElement('div');
+    daysEl.className = 'days-row';
+
+    let doneCnt = 0;
+    for (let d = 0; d < DAYS_IN_MONTH; d++) {
+      const cell = document.createElement('div');
+      const isFuture = d + 1 > TODAY;
+      cell.className = 'day-cell' + (isFuture ? ' future' : (h.data[d] ? ' done' : ''));
+      if (!isFuture) {
+        cell.addEventListener('click', () => {
+          h.data[d] = h.data[d] ? 0 : 1;
+          save(); renderHabits();
+        });
+        totalPossible++;
+        if (h.data[d]) { doneCnt++; totalFilled++; }
+        if (d + 1 === TODAY && h.data[d]) totalDone++;
+      }
+      daysEl.appendChild(cell);
+    }
+
+    const pct = Math.round(doneCnt / TODAY * 100);
+    const pctEl = document.createElement('div');
+    pctEl.className = 'pct';
+    pctEl.textContent = pct + '%';
+
+    row.appendChild(nameEl);
+    row.appendChild(daysEl);
+    row.appendChild(pctEl);
+    grid.appendChild(row);
+  });
+
+  const monthPct = totalPossible > 0 ? Math.round(totalFilled / totalPossible * 100) : 0;
+  document.getElementById('done-today').textContent = totalDone;
+  document.getElementById('total-habits').textContent = state.habits.length;
+  document.getElementById('month-pct').textContent = monthPct + '%';
+  document.getElementById('days-passed').textContent = TODAY;
+
+  let best = 0, cur = 0;
+  for (let d = 0; d < TODAY; d++) {
+    const allDone = state.habits.length > 0 && state.habits.every(h => h.data[d]);
+    if (allDone) { cur++; best = Math.max(best, cur); } else cur = 0;
+  }
+  document.getElementById('best-streak').textContent = best;
+}
+
+function addHabit() {
+  const inp = document.getElementById('new-habit');
+  const val = inp.value.trim();
+  if (!val) return;
+  state.habits.push({ name: val, data: Array(DAYS_IN_MONTH).fill(0) });
+  inp.value = '';
+  save(); renderHabits();
+}
+
+const TAG_CLASS = { wine:'tag-wine', sport:'tag-sport', work:'tag-work', music:'tag-music', study:'tag-study' };
+const TAG_LABEL = { wine:'Вино', sport:'Спорт', work:'Работа', music:'Музыка', study:'Учёба' };
+
+function makeTaskRow(t, onCheck) {
+  const row = document.createElement('div');
+  row.className = 'task-row';
+  const chk = document.createElement('div');
+  chk.className = 'task-check' + (t.done ? ' checked' : '');
+  chk.onclick = onCheck;
+  const txt = document.createElement('div');
+  txt.className = 'task-text' + (t.done ? ' done-text' : '');
+  txt.textContent = t.text;
+  const tag = document.createElement('span');
+  tag.className = 'tag ' + (TAG_CLASS[t.tag] || '');
+  tag.textContent = TAG_LABEL[t.tag] || t.tag;
+  row.appendChild(chk); row.appendChild(txt); row.appendChild(tag);
+  return row;
+}
+
+function renderTasks() {
+  const list = document.getElementById('task-list');
+  list.innerHTML = '';
+  state.tasks.forEach((t, i) => {
+    list.appendChild(makeTaskRow(t, () => { t.done = !t.done; save(); renderTasks(); }));
+  });
+  const done = state.tasks.filter(t => t.done).length;
+  const total = state.tasks.length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('task-total').textContent = total;
+  document.getElementById('task-done').textContent = done;
+  document.getElementById('task-pct-label').textContent = pct + '% закрыто';
+  document.getElementById('task-bar').style.width = pct + '%';
+}
+
+function addTask() {
+  const txt = document.getElementById('new-task-text').value.trim();
+  if (!txt) return;
+  state.tasks.push({ text: txt, tag: document.getElementById('new-task-tag').value, done: false });
+  document.getElementById('new-task-text').value = '';
+  save(); renderTasks();
+}
+
+function renderFinance() {
+  const list = document.getElementById('fin-list');
+  list.innerHTML = '';
+  let inc = 0, exp = 0;
+  const catMap = {};
+  if (state.finance.length === 0) {
+    list.innerHTML = '<p class="empty-state">Записей пока нет</p>';
+  } else {
+    state.finance.forEach((e, i) => {
+      if (e.type === 'income') inc += e.amount;
+      else { exp += e.amount; catMap[e.desc] = (catMap[e.desc] || 0) + e.amount; }
+      const row = document.createElement('div');
+      row.className = 'fin-row';
+      const desc = document.createElement('div');
+      desc.style.fontSize = '14px';
+      desc.textContent = e.desc;
+      const cat = document.createElement('span');
+      cat.className = 'fin-cat ' + (e.type === 'income' ? 'income-cat' : 'expense-cat');
+      cat.textContent = e.type === 'income' ? 'Доход' : 'Расход';
+      const amt = document.createElement('div');
+      amt.className = 'fin-amount ' + (e.type === 'income' ? 'income-amt' : 'expense-amt');
+      amt.textContent = (e.type === 'income' ? '+' : '−') + e.amount.toLocaleString('ru') + ' ₽';
+      const del = document.createElement('button');
+      del.className = 'del-btn';
+      del.innerHTML = '<i class="ti ti-x" aria-hidden="true"></i>';
+      del.onclick = () => { state.finance.splice(i, 1); save(); renderFinance(); };
+      row.appendChild(desc); row.appendChild(cat); row.appendChild(amt); row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+  const bal = inc - exp;
+  document.getElementById('fin-income').textContent = inc.toLocaleString('ru') + ' ₽';
+  document.getElementById('fin-expense').textContent = exp.toLocaleString('ru') + ' ₽';
+  const balEl = document.getElementById('fin-balance');
+  balEl.textContent = (bal >= 0 ? '+' : '') + bal.toLocaleString('ru') + ' ₽';
+  balEl.style.color = bal >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('fin-save').textContent = Math.round(inc * 0.2).toLocaleString('ru') + ' ₽';
+
+  const bd = document.getElementById('expense-breakdown');
+  bd.innerHTML = '';
+  const cats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+  if (cats.length === 0) { bd.innerHTML = '<p class="empty-state">Расходов пока нет</p>'; return; }
+  cats.forEach(([name, val]) => {
+    const pct = exp > 0 ? Math.round(val / exp * 100) : 0;
+    const wrap = document.createElement('div');
+    wrap.style.marginBottom = '10px';
+    wrap.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px;color:var(--text);"><span>${name}</span><span style="color:var(--text2);">${val.toLocaleString('ru')} ₽ · ${pct}%</span></div><div class="bar-wrap"><div class="bar-fill" style="width:${pct}%;background:var(--red);"></div></div>`;
+    bd.appendChild(wrap);
+  });
+}
+
+function addFinEntry() {
+  const type = document.getElementById('fin-type').value;
+  const desc = document.getElementById('fin-desc').value.trim();
+  const amount = parseFloat(document.getElementById('fin-amount-inp').value);
+  if (!desc || !amount || amount <= 0) return;
+  state.finance.push({ type, desc, amount });
+  document.getElementById('fin-desc').value = '';
+  document.getElementById('fin-amount-inp').value = '';
+  save(); renderFinance();
+}
+
+function renderWineTasks() {
+  const list = document.getElementById('wine-list');
+  list.innerHTML = '';
+  let done = 0;
+  state.wineTasks.forEach((t, i) => {
+    if (t.done) done++;
+    list.appendChild(makeTaskRow(t, () => { t.done = !t.done; save(); renderWineTasks(); }));
+  });
+  document.getElementById('wine-done').textContent = done;
+  document.getElementById('wine-left').textContent = state.wineTasks.length - done;
+}
+
+function addWineTask() {
+  const txt = document.getElementById('wine-task-text').value.trim();
+  if (!txt) return;
+  state.wineTasks.push({ text: txt, tag: document.getElementById('wine-task-cat').value, done: false });
+  document.getElementById('wine-task-text').value = '';
+  save(); renderWineTasks();
+}
+
+function renderMusicTasks() {
+  const list = document.getElementById('music-list');
+  list.innerHTML = '';
+  state.musicTasks.forEach((t, i) => {
+    list.appendChild(makeTaskRow(t, () => { t.done = !t.done; save(); renderMusicTasks(); }));
+  });
+  document.getElementById('music-sessions').textContent = state.musicSessions;
+  document.getElementById('music-digs').textContent = state.musicDigs;
+}
+
+function addMusicTask() {
+  const txt = document.getElementById('music-task-text').value.trim();
+  if (!txt) return;
+  state.musicTasks.push({ text: txt, tag: document.getElementById('music-task-cat').value, done: false });
+  document.getElementById('music-task-text').value = '';
+  save(); renderMusicTasks();
+}
+
+function logMusicSession() { state.musicSessions++; save(); renderMusicTasks(); }
+function logDig() { state.musicDigs++; save(); renderMusicTasks(); }
+
+document.getElementById('wine-notes').addEventListener('input', e => { state.wineNotes = e.target.value; save(); });
+document.getElementById('music-notes').addEventListener('input', e => { state.musicNotes = e.target.value; save(); });
+document.getElementById('wine-notes').value = state.wineNotes || '';
+document.getElementById('music-notes').value = state.musicNotes || '';
+
+renderDayLabels();
+renderHabits();
+renderTasks();
+renderFinance();
+renderWineTasks();
+renderMusicTasks();
+</script>
+</body>
+</html>
